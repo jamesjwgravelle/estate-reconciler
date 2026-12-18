@@ -120,7 +120,7 @@ def build(root: str | Path, seeded: bool = True, decoys: bool = True) -> None:
         "I appoint my niece, Diane Colby, as Executor and Trustee of my Estate.\n"
         "I give the sum of $10,000 to the Kingston Public Library Foundation.\n"
         "I authorize my Executor to employ a trust company as agent to assist in administering my Estate, and to pay its fees from my Estate.\n"
-        "I direct that the residue of my Estate be divided equally among my grandchildren.\n",
+        "I direct that the residue of my Estate be divided equally among my children.\n",
         encoding="utf-8")
 
     (root / "cra_notice_of_assessment_2023.txt").write_text(
@@ -262,7 +262,7 @@ def _routine_letters(root: Path) -> None:
     letters = [
         ("2023-03-15", theirs, "We act for Diane Colby, the Executor named in the late Mrs. Hartwell's testamentary documents.\n"
                                "An application for probate is being prepared. We will write again once probate has been granted.\n"),
-        ("2023-03-24", ours, "We act for Thomas Hartwell, a grandchild of the deceased and a residuary beneficiary.\n"
+        ("2023-03-24", ours, "We act for Thomas Hartwell, a son of the deceased and a residuary beneficiary.\n"
                              "Please keep us informed of the progress of the administration.\n"),
         ("2023-04-21", theirs, "Probate was granted on 5 April 2023.\n"
                                "The Executor has opened an estate account and is gathering in the assets.\n"),
