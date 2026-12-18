@@ -32,9 +32,9 @@ JUDGMENT_ONLY = {"compensation_review", "avoidable_cost", "personal_legal_fees",
 # another problem of the same size.
 NOT_CLEARABLE = {"arithmetic_error": "stands", "invoice_arithmetic": "stands", "balance_mismatch": "needs_human"}
 
-SYSTEM = """You assist a lawyer acting for a beneficiary of an estate. A first-pass check has \
+SYSTEM = """You assist a lawyer reviewing an estate's accounts. A first-pass check has \
 flagged a discrepancy between the executor's accounts, the bank record and the correspondence. \
-Before the lawyer raises it with the other side, test whether the file already explains it.
+Before anyone acts on it, test whether the file already explains it.
 
 Method:
 1. Work out what would have to be true for the discrepancy to be innocent: a payment split \
