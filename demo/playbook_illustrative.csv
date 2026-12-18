@@ -1,0 +1,22 @@
+type,label,priority,why,verify 1
+"# Illustrative only. A simplified stand-in for the review playbook, for the public demo. The working playbook is kept private.",,,,
+unsupported_entry,"Payment in the accounts, not at the bank",auto,,Look for the payment in the bank record and ask for the receipt.
+undisclosed_transaction,Bank transaction missing from the accounts,auto,,Identify the payee and ask what the payment was for.
+amount_mismatch,Different amount in the accounts and at the bank,auto,,Compare the two lines and ask for the invoice.
+letter_vs_records,Figure in a letter differs from the records,auto,,Check which figure is right against the source document.
+compensation_review,Compensation above the guideline,auto,,Check the guideline and the work done.
+agent_fee_offset,Agent fees paid as well as full compensation,auto,,Check what work the agent did.
+unpaid_bequest,Gift in the will with no payment shown,auto,,Check whether the gift was paid or released.
+avoidable_cost,Penalty or late charge paid by the estate,auto,,Find out why the charge arose.
+unsupported_tax_payment,Tax payment without the notice behind it,auto,,Ask for the notice.
+invoice_arithmetic,Invoice does not add up,auto,,Re-add the invoice.
+duplicate_time_entry,Time entry billed twice,auto,,Compare the two entries.
+personal_legal_fees,Possible personal advice billed to the estate,auto,,Decide whether the work served the estate.
+missing_document,Document not produced,auto,,Ask for the document.
+timeline_contradiction,Letter contradicts a document's date,auto,,Compare the dates.
+billing_contradiction,Letter contradicts the lawyers' time records,auto,,Compare the letter with the time entry.
+document_date_conflict,Form dated well before it was signed,auto,,Check when the form was signed.
+arithmetic_error,Total does not add up,auto,,Re-add the total.
+balance_mismatch,Stated balance differs from the bank,auto,,Reconcile the balance to the bank.
+date_mismatch,Different date in the accounts and at the bank,auto,,Compare the dates.
+clearance_delay,Delay between final assessment and clearance application,auto,,Ask about the gap.

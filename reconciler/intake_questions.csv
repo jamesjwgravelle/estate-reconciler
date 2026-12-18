@@ -1,0 +1,12 @@
+id,section,question,kind,flag_if,priority,why,verify 1
+"# Illustrative only. A short, simplified stand-in for the intake questionnaire, published with the code. The working questionnaire is kept private: put it beside this file as intake_questions.private.csv and the tool uses it instead.",,,,,,,
+role,Mandate,Who do you act for?,text,,amber,The client's role decides which issues matter.,Confirm the retainer names the client.
+materiality,Mandate,"Materiality threshold for this review, in dollars",amount,,amber,Sets the dollar level at which an item goes to the top of the report.,Agree the threshold with the client.
+will_and_codicils,Documents,Are the will and every codicil in the file?,yesno,no,red,Everything else is measured against the will.,Ask for anything missing.
+inventory,Documents,Is the estate inventory in the file?,yesno,no,red,The accounts should start from the inventory.,Ask for the inventory.
+compensation_clause,Documents,Does the will say anything about executor compensation?,yesno,,amber,It can change what compensation is allowed.,Read the clause.
+life_interest,Documents,Does the will create a life interest?,yesno,yes,red,It changes how income and capital are treated.,Read the clause.
+poa,Before death,Did anyone act under a power of attorney before death?,yesno,yes,red,It may need its own accounting.,Ask for any power of attorney.
+joint_assets,Assets,Were any assets held jointly with the executor?,yesno,yes,red,Joint assets may sit outside the accounts.,Ask for the account records.
+payments_to_trustee,Payments,Were any payments made to the executor other than compensation?,yesno,yes,red,These need an explanation in the accounts.,Ask what each payment was for.
+legal_dockets,Fees,Are the lawyers' detailed time records in the file?,yesno,no,amber,Fees are checked against the time records.,Ask for the time records.

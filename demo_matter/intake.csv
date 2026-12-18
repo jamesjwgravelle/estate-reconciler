@@ -1,0 +1,11 @@
+id,section,question,answer,source,note,answered_by,date
+role,Mandate,Who do you act for?,Residuary beneficiary,retainer letter,,AR,2026-12-17
+materiality,Mandate,"Materiality threshold for this review, in dollars",5000,,agreed with the client,AR,2026-12-17
+will_and_codicils,Documents,Are the will and every codicil in the file?,yes,will.txt,no codicil is mentioned in the will or the letters,AR,2026-12-17
+inventory,Documents,Is the estate inventory in the file?,,,,,
+compensation_clause,Documents,Does the will say anything about executor compensation?,no,will.txt,,AR,2026-12-17
+life_interest,Documents,Does the will create a life interest?,no,will.txt,,AR,2026-12-17
+poa,Before death,Did anyone act under a power of attorney before death?,unknown,,client believes the Executor held a power of attorney; not confirmed,AR,2026-12-17
+joint_assets,Assets,Were any assets held jointly with the executor?,yes,,client says the deceased's savings account was joint with the Executor,AR,2026-12-17
+payments_to_trustee,Payments,Were any payments made to the executor other than compensation?,yes,bank_statement.csv,"e-transfer of $5,000 to the Executor on 2023-10-20",AR,2026-12-17
+legal_dockets,Fees,Are the lawyers' detailed time records in the file?,,,,,

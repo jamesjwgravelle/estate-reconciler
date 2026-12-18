@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+out/
+.venv/
+clean_code.txt
+project_code.txt
+demo/dist/
+*.private.csv

@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "triage/schema.json",
+  "title": "Human review report (triage format 1.0)",
+  "description": "One record per check from any AI-assisted review tool. triage/model.py is the reference implementation; tests keep the two in step.",
+  "type": "object",
+  "required": [
+    "tool",
+    "tool_version",
+    "subject",
+    "generated",
+    "items"
+  ],
+  "properties": {
+    "tool": {
+      "type": "string"
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string",
+      "description": "The matter, filing or document set reviewed"
+    },
+    "generated": {
+      "type": "string",
+      "description": "ISO 8601 date-time"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string"
+    },
+    "format_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "headline": {
+      "type": "string",
+      "description": "The tool's one-sentence bottom line"
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": [
+        "doc",
+        "locator"
+      ],
+      "properties": {
+        "doc": {
+          "type": "string"
+        },
+        "locator": {
+          "type": "string",
+          "description": "page, line, row or section"
+        },
+        "quote": {
+          "type": "string"
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "id",
+        "check",
+        "title",
+        "result",
+        "risk"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "check": {
+          "type": "string",
+          "description": "What was checked, in words"
+        },
+        "title": {
+          "type": "string",
+          "description": "What was found, in one line"
+        },
+        "result": {
+          "enum": [
+            "flag",
+            "cleared",
+            "pass",
+            "info"
+          ]
+        },
+        "risk": {
+          "enum": [
+            "red",
+            "amber",
+            "green"
+          ]
+        },
+        "risk_reason": {
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        },
+        "verify": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What a person should check, most decisive first"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "basis": {
+          "enum": [
+            "code",
+            "model",
+            "code+model",
+            "rule"
+          ]
+        },
+        "basis_detail": {
+          "type": "string"
+        },
+        "amount": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Decimal string"
+        },
+        "confidence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "category": {
+          "type": "string"
+        },
+        "source_ref": {
+          "type": "string"
+        },
+        "second_opinion": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "reviewer",
+            "view"
+          ],
+          "properties": {
+            "reviewer": {
+              "type": "string"
+            },
+            "view": {
+              "enum": [
+                "agree",
+                "disagree",
+                "unsure"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

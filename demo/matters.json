@@ -1,0 +1,6 @@
+[
+  {"id": "hartwell", "folder": "demo_matter", "title": "Estate of Margaret Ellen Hartwell",
+   "short": "Hartwell", "place": "Ontario",
+   "blurb": "The repository's own test estate: 21 planted problems and 6 look-alikes that have an innocent explanation in the file.",
+   "investigations": "evals/last_agent_run.json", "eval": "demo"}
+]

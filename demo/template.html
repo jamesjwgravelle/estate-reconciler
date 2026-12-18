@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estate Reconciler demo</title>
+<meta name="claude:search" content="A clickable demo of Estate Reconciler, a tool that checks an executor's estate accounts against the bank record and the correspondence. Pick a fictional estate, run the check, then work through a red-first review list with evidence, a one-page memo, the review playbook and a sign-off sheet. Dark, document-like layout with red, amber and green risk markers.">
+<meta name="description" content="Pick a fictional estate, run the check, and work through the red-first review list, memo, playbook and sign-off.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:light-dark(#f7f6f2,#0f1413);--panel:light-dark(#ffffff,#161d1b);--panel2:light-dark(#efede6,#1c2523);
+--ink:light-dark(#16201e,#e8ece9);--mute:light-dark(#56615e,#9aa7a3);--line:light-dark(#d9d6cc,#2a3532);
+--teal:light-dark(#0e6b5c,#4cc2ab);--tealbg:light-dark(#e3f1ed,#12302a);
+--red:light-dark(#b3261e,#ff7a70);--redbg:light-dark(#fbe9e7,#3a1a18);
+--amber:light-dark(#8a5a00,#f2b84b);--amberbg:light-dark(#fdf2dc,#33280f);
+--green:light-dark(#2e6b34,#7fcf86);--greenbg:light-dark(#e6f2e6,#16301a);
+--serif:"IBM Plex Serif",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+a{color:var(--teal)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.top a{color:var(--ink);text-decoration:none;font-family:var(--serif);font-size:18px}
+.top a b{color:var(--teal)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px;color:var(--mute)}
+.hero{background:var(--panel2);border-block:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding-block:clamp(28px,5vw,64px)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.lede{font-size:18px;max-width:60ch;margin:14px 0 22px}
+.step{font-weight:600;margin:18px 0 8px;font-size:15px}
+.picker{display:grid;gap:10px}
+.pick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:44px}
+.pick[aria-checked=true]{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}
+.pick .dot{grid-row:span 2;width:18px;height:18px;border-radius:50%;border:2px solid var(--mute);margin-top:3px}
+.pick[aria-checked=true] .dot{border:6px solid var(--teal)}
+.pick strong{font-weight:600}.pick span{color:var(--mute);font-size:14px}
+.run{margin-top:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--teal);color:light-dark(#fff,#08201b);border:0;border-radius:8px;padding:12px 22px;font-weight:600;font-size:17px;min-height:48px}
+.btn:disabled{opacity:.6;cursor:default}
+.ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:9px 14px;min-height:44px;font-size:15px}
+.note{font-size:14px;color:var(--mute)}
+.console{background:light-dark(#10201c,#0a0f0e);color:#d9e6e2;border-radius:12px;padding:18px;font:14px/1.6 var(--mono);min-height:340px;display:flex;flex-direction:column;box-shadow:0 18px 40px -24px #000}
+.console .bar{display:flex;gap:6px;margin-bottom:12px}.console .bar i{width:10px;height:10px;border-radius:50%;background:#3a4a46}
+.console .ln{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px}
+.console .ok{color:#7fd6b0}.console .rd{color:#ff8a80}.console .am{color:#f2c14e}.console .dim{color:#7d908a}
+.console .end{margin-top:auto;padding-top:12px;border-top:1px solid #23312d}
+.results{padding-block:clamp(28px,4vw,48px)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 8px}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.fig b{display:block;font:600 clamp(26px,3.4vw,36px)/1.1 var(--serif)}
+.fig span{font-size:14px;color:var(--mute)}
+.fig.m b{font-size:clamp(22px,2.6vw,28px);padding-top:4px}
+.fig.r b{color:var(--red)}.fig.a b{color:var(--amber)}.fig.g b{color:var(--green)}.fig.t b{color:var(--teal)}
+.headline{max-width:75ch;color:var(--mute);margin:6px 0 0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:26px;overflow-x:auto}
+.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;font-size:16px;color:var(--mute);white-space:nowrap;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--teal);font-weight:600}
+.pane{padding-top:20px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters button{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 14px;min-height:40px;font-size:15px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.item{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;margin-bottom:8px}
+.item.red{border-left-color:var(--red)}.item.amber{border-left-color:var(--amber)}.item.green{border-left-color:var(--green)}
+.item summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;cursor:pointer;list-style:none;align-items:start}
+.item summary::-webkit-details-marker{display:none}
+.tag{font:500 13px var(--sans);border-radius:5px;padding:2px 8px;white-space:nowrap}
+.tag.red{background:var(--redbg);color:var(--red)}.tag.amber{background:var(--amberbg);color:var(--amber)}.tag.green{background:var(--greenbg);color:var(--green)}
+.amt{font-family:var(--mono);font-size:15px;white-space:nowrap}
+.sub{grid-column:2/-1;font-size:14px;color:var(--mute)}
+.done{color:var(--teal);font-weight:600}
+.body{padding:2px 16px 16px 16px;display:grid;gap:14px;border-top:1px solid var(--line)}
+.body h4{margin:12px 0 4px;font-size:14px;font-weight:600}
+.body ol{margin:0;padding-left:22px}
+.ev{background:var(--panel2);border-radius:6px;padding:10px 12px;display:grid;gap:6px}
+.ev q{font-family:var(--mono);font-size:14px;quotes:none;overflow-wrap:anywhere}
+.ev button{justify-self:start;background:none;border:0;color:var(--teal);padding:4px 0;min-height:32px;text-decoration:underline;font-size:14px}
+.decide{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.decide button{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:8px 14px;min-height:44px}
+.decide button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#08201b)}
+.decide input{flex:1 1 220px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:9px 10px;min-height:44px;font-size:16px}
+.memo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:clamp(20px,4vw,44px);max-width:780px;font-family:var(--serif);font-size:17px}
+.memo p{margin:0 0 14px}.memo .meta{color:var(--mute);font-family:var(--sans);font-size:14px}
+.pb{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.pb div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.pb div.used{border-color:var(--teal)}
+.pb ol{margin:8px 0 0;padding-left:20px;font-size:15px}
+.pb code{font-family:var(--mono);font-size:13px;color:var(--mute)}
+.gate{border-radius:10px;padding:16px 18px;margin-bottom:16px;font-weight:500}
+.gate.no{background:var(--redbg);color:var(--red)}.gate.yes{background:var(--greenbg);color:var(--green)}
+.bar2{height:10px;background:var(--panel2);border-radius:5px;overflow:hidden;margin:8px 0 16px}
+.bar2 i{display:block;height:100%;background:var(--teal)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.row input{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:9px 10px;min-height:44px;font-size:16px}
+.files{columns:300px;column-gap:20px}
+.files button{display:block;background:none;border:0;padding:6px 0;color:var(--teal);text-align:left;font:14px var(--mono);min-height:32px;overflow-wrap:anywhere}
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
+@media(max-width:760px){.about{grid-template-columns:minmax(0,1fr)}}
+.about p{margin:6px 0}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:0;width:min(900px,94vw);max-height:86vh}
+dialog::backdrop{background:#0009}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+.dh b{font:500 14px var(--mono);overflow-wrap:anywhere}
+.doc{font:13px/1.6 var(--mono);margin:0;padding:10px 0;overflow-x:auto}
+.doc div{display:grid;grid-template-columns:4em minmax(0,1fr);white-space:pre-wrap;overflow-wrap:anywhere;padding-right:14px}
+.doc div i{font-style:normal;color:var(--mute);text-align:right;padding-right:12px;user-select:none}
+.doc div.hl{background:var(--amberbg)}
+footer{border-top:1px solid var(--line);padding-block:24px;color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap top">
+  <a href="https://gravelle.ai">gravelle<b>.</b>ai</a>
+  <span class="chip">Every estate here is fictional test data</span>
+</div>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Estate Reconciler</h1>
+      <p class="lede">Checks an executor's accounts against the bank record and every letter in the file, then hands a person a review list with the riskiest items first. Code does the arithmetic and sets the risk; a person signs off every item.</p>
+      <div class="step">1. Pick an estate</div>
+      <div class="picker" id="picker" role="radiogroup" aria-label="Estate"></div>
+      <div class="run">
+        <button class="btn" id="go">2. Run the check</button>
+        <span class="note">Replays a real run of the tool. Nothing is uploaded.</span>
+      </div>
+    </div>
+    <div class="console" id="console" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="results wrap" id="results" hidden>
+  <h2 id="r-title"></h2>
+  <p class="headline" id="r-head"></p>
+  <div class="figs" id="figs"></div>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-t="review" aria-selected="true">3. Review list</button>
+    <button role="tab" data-t="memo">Memo</button>
+    <button role="tab" data-t="playbook">Playbook</button>
+    <button role="tab" data-t="signoff">Sign-off</button>
+    <button role="tab" data-t="docs">Documents</button>
+  </div>
+  <div class="pane" id="p-review">
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+  </div>
+  <div class="pane" id="p-memo" hidden></div>
+  <div class="pane" id="p-playbook" hidden>
+    <p class="note" id="pb-ill" style="max-width:75ch;margin-top:0" hidden><b>This is a simplified, illustrative playbook.</b> The production playbook, including detailed review instructions and investigative procedures, is kept private. The review steps displayed on this page are drawn from this illustrative version.</p>
+    <p class="note" style="max-width:75ch;margin-top:0">The playbook is a spreadsheet containing one row per finding category. Each row defines what a reviewer should check and the order of review. A lawyer can edit it using Excel or LibreOffice. The tool copies the instructions into individual review items but does not create or modify them. The finding categories represented in this demonstration are outlined.</p>
+    <div class="pb" id="pb"></div>
+  </div>
+  <div class="pane" id="p-signoff" hidden></div>
+  <div class="pane" id="p-docs" hidden>
+    <p class="note" style="margin-top:0">The whole file the tool read. Open any document; evidence links in the review list open it at the cited line.</p>
+    <div class="files" id="files"></div>
+  </div>
+  <div class="about" id="about"></div>
+</section>
+
+<footer class="wrap">
+  Built by James Gravelle. Code: <a href="https://github.com/jamesjwgravelle/estate-reconciler">github.com/jamesjwgravelle/estate-reconciler</a>. Every person, firm, account and document on this page is invented.
+</footer>
+
+<dialog id="dlg">
+  <div class="dh"><b id="dlg-t"></b><button class="ghost" id="dlg-x">Close</button></div>
+  <div class="doc" id="dlg-b"></div>
+</dialog>
+
+<script>
+{
+const DATA = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const money = a => a == null || a === '' ? '' : '$' + Number(a).toLocaleString('en-CA', {minimumFractionDigits:2, maximumFractionDigits:2});
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+const slow = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const RISK = {red:'Check first', amber:'Review', green:'Cleared or passed'};
+const BASIS = {code:'Found by code', model:'Model', 'code+model':'Code, then the investigator', rule:'Fixed rule'};
+
+let M = null, ran = false, filter = 'all', tab = 'review', S = {reviewer:'', d:{}};
+
+const fp = () => M.report.items.map(i => i.id + i.title).join('|').length + ':' + M.id;
+const key = () => 'er-demo:' + M.id + ':' + fp();
+const save = () => store.set(key(), S);
+const open = i => i.result === 'flag' || i.result === 'info';
+const needs = i => open(i) && i.risk !== 'green';
+
+function pickers() {
+  $('picker').innerHTML = DATA.matters.map(m => `<button class="pick" role="radio" aria-checked="${m === M}" data-id="${esc(m.id)}">
+    <i class="dot"></i><strong>${esc(m.title)}</strong><span>${esc(m.place)} · ${Object.keys(m.files).length} documents · ${esc(m.blurb)}</span></button>`).join('');
+}
+
+function idle() {
+  const r = M.report;
+  $('console').innerHTML = `<div class="bar"><i></i><i></i><i></i></div>
+    <div class="dim">$ python -m reconciler analyze ${esc(M.short.toLowerCase())}_matter</div>
+    <div class="dim" style="margin-top:8px">Ready: ${Object.keys(M.files).length} documents in the folder.</div>
+    ${Object.keys(M.files).slice(0, 12).map(f => `<div class="dim">  ${esc(f)}</div>`).join('')}
+    ${Object.keys(M.files).length > 12 ? `<div class="dim">  … and ${Object.keys(M.files).length - 12} more</div>` : ''}
+    <div class="end dim">Press “Run the check”.</div>`;
+}
+
+function select(id, scroll) {
+  M = DATA.matters.find(m => m.id === id) || DATA.matters[0];
+  S = store.get(key()) || {reviewer:'', d:{}};
+  ran = false; $('results').hidden = true;
+  pickers(); idle();
+  if (location.hash.slice(1) !== M.id) history.replaceState(null, '', '#' + M.id);
+}
+
+async function go() {
+  $('go').disabled = true;
+  const items = M.report.items, checks = [];
+  for (const i of items) {
+    if (i.id.startsWith('Q')) continue;
+    let c = checks.find(x => x.name === i.check);
+    if (!c) checks.push(c = {name:i.check, red:0, n:0});
+    if (open(i)) { c.n++; if (i.risk === 'red') c.red++; }
+  }
+  const out = [`<div class="bar"><i></i><i></i><i></i></div><div class="dim">$ python -m reconciler ${M.investigated ? 'investigate' : 'analyze'} ${esc(M.short.toLowerCase())}_matter</div><div class="dim">Reading ${Object.keys(M.files).length} documents…</div>`];
+  const paint = tail => { $('console').innerHTML = out.join('') + (tail || ''); };
+  paint();
+  for (const c of checks) {
+    if (slow) await new Promise(r => setTimeout(r, 140));
+    out.push(`<div class="ln"><span class="ok">✓</span><span>${esc(c.name)}</span><span class="${c.red ? 'rd' : c.n ? 'am' : 'dim'}">${c.n ? c.n + ' open' : 'clean'}</span></div>`);
+    paint();
+  }
+  const q = items.filter(i => i.id.startsWith('Q') && open(i)).length;
+  if (q) out.push(`<div class="ln"><span class="ok">✓</span><span>Intake questionnaire</span><span class="am">${q} open</span></div>`);
+  if (M.investigated) {
+    if (slow) await new Promise(r => setTimeout(r, 300));
+    const cl = items.filter(i => i.result === 'cleared').length;
+    out.push(`<div class="ln"><span class="ok">✓</span><span>Investigator looks for innocent explanations (saved local-model run)</span><span class="ok">${cl} explained</span></div>`);
+  }
+  const red = items.filter(i => i.risk === 'red' && open(i)).length;
+  paint(`<div class="end"><span class="rd">${red} red</span> · <span class="am">${items.filter(i => i.risk === 'amber' && open(i)).length} amber</span> · <span class="ok">${items.filter(i => i.risk === 'green').length} green</span> → review list below</div>`);
+  ran = true; $('go').disabled = false;
+  results();
+  $('results').scrollIntoView({behavior: slow ? 'smooth' : 'auto'});
+}
+
+function figs() {
+  const it = M.report.items, s = M.score;
+  const amt = (M.report.headline.match(/\$[\d,]+\.\d\d/) || [''])[0];
+  const f = [
+    ['r', it.filter(i => i.risk === 'red' && open(i)).length, 'red items: check first'],
+    ['a', it.filter(i => i.risk === 'amber' && open(i)).length, 'amber items: review'],
+    ['g', it.filter(i => i.risk === 'green').length, 'green: explained or clean'],
+    ['m', amt, 'in question, each dollar counted once'],
+  ];
+  if (s) f.push(['t', `${s.found}/${s.total}`, 'planted problems found (answer key)']);
+  $('figs').innerHTML = f.map(([c, b, t]) => `<div class="fig ${c}"><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
+}
+
+function itemHTML(i) {
+  const d = S.d[i.id] || {}, risk = i.risk;
+  const ev = i.evidence.map((e, n) => `<div class="ev"><q>${esc(e.quote)}</q><span class="note">${esc(e.doc)}, ${esc(e.locator)}</span>${e.path ? `<button data-doc="${esc(e.path)}" data-a="${e.from}" data-b="${e.to}">${e.from ? "Open the document at this line" : "Open the document"}</button>` : ''}</div>`).join('');
+  const label = i.result === 'cleared' ? 'Cleared by the tool' : i.result === 'pass' ? 'Check passed' : RISK[risk];
+  return `<details class="item ${risk}" data-id="${esc(i.id)}">
+  <summary><span class="tag ${risk}">${esc(label)}</span><span><b>${esc(i.id)}.</b> ${esc(i.title)}</span><span class="amt">${esc(money(i.amount))}</span>
+  <span class="sub">${esc(i.check)}${d.decision ? ` · <span class="done">${esc(d.decision)}</span>` : ''}</span></summary>
+  <div class="body">
+   <div><h4>Why ${esc(risk)}</h4>${esc(cap(i.risk_reason))}</div>
+   <div><h4>${i.result === 'cleared' ? 'The explanation the tool found' : 'Why it was flagged'}</h4>${esc(i.why)}</div>
+   ${i.verify.length ? `<div><h4>What to verify, in order</h4><ol>${i.verify.map(v => `<li>${esc(v)}</li>`).join('')}</ol></div>` : ''}
+   ${ev ? `<div><h4>Evidence</h4><div style="display:grid;gap:8px">${ev}</div></div>` : ''}
+   <div class="note">${i.basis_detail ? esc(cap(i.basis_detail)) : esc(BASIS[i.basis] || i.basis)}${i.source_ref ? ' · ' + esc(i.source_ref) : ''}</div>
+   ${i.result === 'pass' ? '' : `<div><h4>Your decision</h4><div class="decide">${['confirmed','cleared','escalated'].map(x => `<button data-dec="${x}" aria-pressed="${d.decision === x}">${x[0].toUpperCase() + x.slice(1)}</button>`).join('')}
+   <input id="note-${esc(i.id)}" data-note placeholder="Note (optional)" value="${esc(d.note || '')}" aria-label="Note for item ${esc(i.id)}"></div></div>`}
+  </div></details>`;
+}
+
+const RANK = {red:0, amber:1, green:2};
+// Red first, then amber, then green; findings before intake questions; larger amounts first.
+const order = it => [...it].sort((a, b) => (RANK[a.risk] - RANK[b.risk]) || (a.id.startsWith('Q') - b.id.startsWith('Q'))
+  || ((a.result === 'pass') - (b.result === 'pass')) || (Number(b.amount || 0) - Number(a.amount || 0)));
+
+function review() {
+  const it = M.report.items;
+  const groups = [['all','All',it.length],['red','Red',it.filter(i => i.risk === 'red').length],['amber','Amber',it.filter(i => i.risk === 'amber' && !i.id.startsWith('Q')).length],
+    ['green','Green',it.filter(i => i.risk === 'green').length],['q','Intake questions',it.filter(i => i.id.startsWith('Q')).length]].filter(g => g[2]);
+  $('filters').innerHTML = groups.map(([k, t, n]) => `<button data-f="${k}" aria-pressed="${filter === k}">${t} (${n})</button>`).join('');
+  const show = order(it).filter(i => filter === 'all' || (filter === 'q' ? i.id.startsWith('Q') : i.risk === filter && (filter !== 'amber' || !i.id.startsWith('Q'))));
+  $('list').innerHTML = show.map(itemHTML).join('');
+}
+
+function memo() {
+  $('p-memo').innerHTML = `<div class="memo"><h3 style="margin-bottom:6px">Memorandum: ${esc(M.title)}</h3><p class="meta">Written by code from the same items, not by a model, so it can say nothing the review list does not. Capped to one printed page.</p>
+  ${M.memo.map(p => `<p>${p.lead ? `<b>${esc(p.lead)}</b> ` : ''}${esc(p.text)}</p>`).join('')}</div>`;
+}
+
+function playbook() {
+  $('pb-ill').hidden = !DATA.illustrative;
+  const used = {};
+  for (const i of M.report.items) for (const t of i.tags || []) used[t] = (used[t] || 0) + (open(i) ? 1 : 0);
+  $('pb').innerHTML = DATA.playbook.map(r => `<div class="${used[r.type] ? 'used' : ''}"><b>${esc(r.label)}</b><br><code>${esc(r.type)}</code>${used[r.type] ? ` · <span class="done">${used[r.type]} in this estate</span>` : ''}
+    <ol>${r.verify.map(v => `<li>${esc(v)}</li>`).join('')}</ol></div>`).join('');
+}
+
+function csv() {
+  const q = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  const rows = [['id','risk','title','reviewer','decision','date','note']];
+  for (const i of M.report.items.filter(i => i.result !== 'pass')) {
+    const d = S.d[i.id] || {};
+    rows.push([i.id, i.risk, i.title, d.decision ? S.reviewer : '', d.decision || '', d.date || '', d.note || '']);
+  }
+  return rows.map(r => r.map(x => q(String(x))).join(',')).join('\n');
+}
+
+function signoff() {
+  const it = M.report.items.filter(i => i.result !== 'pass');
+  const done = it.filter(i => S.d[i.id]?.decision).length;
+  const redOpen = it.filter(i => i.risk === 'red' && !S.d[i.id]?.decision).length;
+  $('p-signoff').innerHTML = `<div class="gate ${redOpen ? 'no' : 'yes'}">${redOpen ? `${redOpen} red item${redOpen > 1 ? 's are' : ' is'} not yet reviewed. Until every red item has a decision, the tool's status check fails and nothing can go out (no request letter, no filing).` : 'Every red item has a decision. The status check passes.'}</div>
+  <div class="row"><label for="rev">Reviewer</label><input id="rev" placeholder="Your initials" value="${esc(S.reviewer)}"><span class="note">${done} of ${it.length} items decided</span></div>
+  <div class="bar2"><i style="width:${it.length ? done / it.length * 100 : 0}%"></i></div>
+  <div class="row"><button class="ghost" id="copy">Copy sheet as CSV</button>${self === top ? '<button class="ghost" id="dl">Download CSV</button>' : ''}<button class="ghost" id="reset">Clear my decisions</button><span class="note" id="msg"></span></div>
+  <p class="note">In the tool, each row of the sheet carries the report's fingerprint, so a decision can't be attached to an item that has since changed. Decisions here stay in this browser.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Risk</th><th>What was found</th><th>Decision</th><th>Note</th></tr></thead><tbody>
+  ${order(it).map(i => { const d = S.d[i.id] || {}; return `<tr><td>${esc(i.id)}</td><td><span class="tag ${i.risk}">${esc(i.risk)}</span></td><td>${esc(i.title)}</td><td>${esc(d.decision || '')}</td><td>${esc(d.note || '')}</td></tr>`; }).join('')}
+  </tbody></table></div>`;
+}
+
+function docs() {
+  $('files').innerHTML = Object.keys(M.files).map(f => `<button data-doc="${esc(f)}" data-a="0" data-b="0">${esc(f)}</button>`).join('');
+}
+
+function about() {
+  const s = M.score, r = M.report;
+  $('about').innerHTML = `<div><h3>How this run was made</h3><p>${esc(r.scope)}</p><p class="note">${esc(r.method)}</p></div>
+  <div><h3>How well it did on this estate</h3>${s ? `<p><b>${s.found} of ${s.total}</b> planted problems found. ${s.decoy_flags} first-pass flags on look-alikes (items with an innocent explanation in the file, for the investigator to clear). ${s.false_positives} false positive${s.false_positives === 1 ? '' : 's'}.</p>` : ''}
+  ${s && s.first_run ? `<p class="note">${esc(s.first_run)}</p>` : ''}
+  <p class="note">${M.investigated ? 'The investigator results come from a saved run on a model served locally, so no document left the machine.' : 'Findings on this estate are from the code checks alone; the investigator (stage 2) was not run.'}</p></div>`;
+}
+
+function results() {
+  $('results').hidden = false;
+  $('r-title').textContent = M.title + ': review triage';
+  $('r-head').textContent = M.report.headline + '.';
+  figs(); review(); memo(); playbook(); signoff(); docs(); about(); showTab(tab);
+}
+
+function showTab(t) {
+  tab = t;
+  for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.t === t);
+  for (const p of ['review','memo','playbook','signoff','docs']) $('p-' + p).hidden = p !== t;
+}
+
+function viewDoc(path, a, b) {
+  const lines = (M.files[path] || '').split('\n');
+  $('dlg-t').textContent = path;
+  $('dlg-b').innerHTML = lines.map((l, n) => `<div class="${n + 1 >= a && n + 1 <= b && a ? 'hl' : ''}"><i>${n + 1}</i>${esc(l) || ' '}</div>`).join('');
+  $('dlg').showModal();
+  const hl = $('dlg-b').querySelector('.hl');
+  $('dlg').scrollTop = 0;
+  if (hl) hl.scrollIntoView({block:'center'});
+}
+
+function decide(id, dec) {
+  const d = S.d[id] || {};
+  if (d.decision === dec) delete d.decision; else { d.decision = dec; d.date = new Date().toLocaleDateString('en-CA'); }
+  S.d[id] = d; save();
+  const el = document.querySelector(`.item[data-id="${CSS.escape(id)}"]`);
+  const i = M.report.items.find(x => x.id === id);
+  if (el && i) { const was = el.open; el.outerHTML = itemHTML(i); const n = document.querySelector(`.item[data-id="${CSS.escape(id)}"]`); n.open = was; }
+  signoff();
+}
+
+$('picker').addEventListener('click', e => { const b = e.target.closest('.pick'); if (b) select(b.dataset.id); });
+$('picker').addEventListener('keydown', e => {
+  if (!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  const i = DATA.matters.indexOf(M), n = DATA.matters.length;
+  select(DATA.matters[(i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : n - 1)) % n].id);
+  document.querySelector('.pick[aria-checked=true]').focus();
+});
+$('go').addEventListener('click', go);
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.t); });
+$('filters').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.f; review(); } });
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-doc]'); if (d) { viewDoc(d.dataset.doc, +d.dataset.a, +d.dataset.b); return; }
+  const c = e.target.closest('[data-dec]'); if (c) { decide(c.closest('.item').dataset.id, c.dataset.dec); return; }
+  if (e.target.id === 'copy') navigator.clipboard.writeText(csv()).then(() => $('msg').textContent = 'Copied.', () => $('msg').textContent = 'Copy was blocked by the browser.');
+  if (e.target.id === 'dl') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv()], {type:'text/csv'})); a.download = M.id + '_signoff.csv'; a.click(); }
+  if (e.target.id === 'reset') { S = {reviewer:S.reviewer, d:{}}; save(); review(); signoff(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'rev') { S.reviewer = e.target.value; save(); }
+  if (e.target.matches('[data-note]')) { const id = e.target.closest('.item').dataset.id; S.d[id] = {...(S.d[id] || {}), note:e.target.value}; save(); }
+});
+document.addEventListener('change', e => { if (e.target.matches('[data-note]') || e.target.id === 'rev') signoff(); });
+$('dlg-x').addEventListener('click', () => $('dlg').close());
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== M?.id && DATA.matters.some(m => m.id === h)) select(h); });
+addEventListener('claude:export', e => e.detail.setRows('#list', M.report.items.map(i => ({Item:i.id, Risk:i.risk, Finding:i.title, Amount:money(i.amount), Decision:S.d[i.id]?.decision || '', Note:S.d[i.id]?.note || ''}))));
+
+select(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
